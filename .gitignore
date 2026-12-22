@@ -1,0 +1,9 @@
+configure~ 
+autom4te*
+install-sh
+missing
+depcomp
+Makefile.in
+bin
+obj
+lib
