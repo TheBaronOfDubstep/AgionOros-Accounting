@@ -7,3 +7,5 @@ Makefile.in
 bin
 obj
 lib
+install-sh
+aclocal.m4

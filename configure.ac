@@ -9,6 +9,9 @@ AC_CHECK_HEADERS([iostream], [], [AC_MSG_ERROR([Missing required C++ header: ios
 AC_CHECK_HEADER([sqlite3.h], [], [AC_MSG_ERROR([Missing required c++ header: SQLite3])])
 AC_CHECK_LIB([sqlite3], [sqlite3_open], [], [AC_MSG_ERROR([Missing required library: SQLite3])])
 
+AC_ARG_WITH([dbdir], [AS_HELP_STRING([--with-dbdir=DIR], [Database directory @<:@/var/db/accounting@:>@])],[DBDIR=$withval],[DBDIR=/var/db/accounting])
+AS_CASE([$DBDIR], [/*], [], [AC_MSG_ERROR([Required database directory must be absolute])])
+AC_SUBST([DBDIR])
 AC_CONFIG_FILES([Makefile])
 
 AC_OUTPUT

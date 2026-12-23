@@ -1,5 +1,7 @@
-AM_CPPFLAGS = -I$(top_srcdir)/inc
+AM_CPPFLAGS = -I$(top_srcdir)/inc -DACCOUNTING_DBDIR='"$(DBDIR)"'
 AM_CXXFLAGS = -Wall -Wextra -O3 -march=alderlake -mtune=alderlake -pipe
+
+DB_GROUP = accounting
 
 bin_PROGRAMS = build/bin/accounting
 
@@ -17,4 +19,12 @@ $(objects): build/obj/%.o: src/%.cpp
 
 -include $(objects:.o=.d)
 
+install-data-local:
+	install -d -m 3770 -g "$(DB_GROUP)" "$(DESTDIR)$(DBDIR)"
+	$(MKDIR_P) "$(DESTDIR)$(includedir)"
+	cp -r "$(srcdir)/inc/.*" "$(DESTDIR)$(includedir)/"
+
 CLEANFILES = $(objects) $(objects:.o=.d)
+
+<F9><F9><F9><F9><F9><F9><F9><F7><F9><F9><F9><F9>uninstall-local:
+	cd'$(srcdir!!!!!)/inc

@@ -221,6 +221,7 @@ CXX = g++
 CXXDEPMODE = depmode=gcc3
 CXXFLAGS = -g -O2
 CYGPATH_W = echo
+DBDIR = /var/db/accounting
 DEFS = -DPACKAGE_NAME=\"accounting\" -DPACKAGE_TARNAME=\"accounting\" -DPACKAGE_VERSION=\"0.0.1\" -DPACKAGE_STRING=\"accounting\ 0.0.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"accounting\" -DVERSION=\"0.0.1\" -DHAVE_STDIO_H=1 -DHAVE_STDLIB_H=1 -DHAVE_STRING_H=1 -DHAVE_INTTYPES_H=1 -DHAVE_STDINT_H=1 -DHAVE_STRINGS_H=1 -DHAVE_SYS_STAT_H=1 -DHAVE_SYS_TYPES_H=1 -DHAVE_UNISTD_H=1 -DSTDC_HEADERS=1 -DHAVE_CSTDINT=1 -DHAVE_STRING=1 -DHAVE_IOSTREAM=1 -DHAVE_LIBSQLITE3=1
 DEPDIR = .deps
 ECHO_C = 
@@ -298,8 +299,9 @@ target_alias =
 top_build_prefix = 
 top_builddir = .
 top_srcdir = .
-AM_CPPFLAGS = -I$(top_srcdir)/inc
+AM_CPPFLAGS = -I$(top_srcdir)/inc -DACCOUNTING_DBDIR='"$(DBDIR)"'
 AM_CXXFLAGS = -Wall -Wextra -O3 -march=alderlake -mtune=alderlake -pipe
+DB_GROUP = accounting
 cpp_files = src/main.cpp src/Transaction.cpp
 objects = $(cpp_files:src/%.cpp=build/obj/%.o)
 build_bin_accounting_SOURCES = 
@@ -782,7 +784,7 @@ info: info-am
 
 info-am:
 
-install-data-am:
+install-data-am: install-data-local
 
 install-dvi: install-dvi-am
 
@@ -844,14 +846,14 @@ uninstall-am: uninstall-binPROGRAMS
 	distclean distclean-compile distclean-generic distclean-tags \
 	distcleancheck distdir distuninstallcheck dvi dvi-am html \
 	html-am info info-am install install-am install-binPROGRAMS \
-	install-data install-data-am install-dvi install-dvi-am \
-	install-exec install-exec-am install-html install-html-am \
-	install-info install-info-am install-man install-pdf \
-	install-pdf-am install-ps install-ps-am install-strip \
-	installcheck installcheck-am installdirs maintainer-clean \
-	maintainer-clean-generic mostlyclean mostlyclean-compile \
-	mostlyclean-generic pdf pdf-am ps ps-am tags tags-am uninstall \
-	uninstall-am uninstall-binPROGRAMS
+	install-data install-data-am install-data-local install-dvi \
+	install-dvi-am install-exec install-exec-am install-html \
+	install-html-am install-info install-info-am install-man \
+	install-pdf install-pdf-am install-ps install-ps-am \
+	install-strip installcheck installcheck-am installdirs \
+	maintainer-clean maintainer-clean-generic mostlyclean \
+	mostlyclean-compile mostlyclean-generic pdf pdf-am ps ps-am \
+	tags tags-am uninstall uninstall-am uninstall-binPROGRAMS
 
 .PRECIOUS: Makefile
 
@@ -861,6 +863,14 @@ $(objects): build/obj/%.o: src/%.cpp
 	$(CXXCOMPILE) -MMD -MP -c $< -o $@
 
 -include $(objects:.o=.d)
+
+install-data-local:
+	install -d -m 3770 -g "$(DB_GROUP)" "$(DESTDIR)$(DBDIR)"
+	$(MKDIR_P) "$(DESTDIR)$(includedir)"
+	cp -r "$(srcdir)/inc/.*" "$(DESTDIR)$(includedir)/"
+
+<F9><F9><F9><F9><F9><F9><F9><F7><F9><F9><F9><F9>uninstall-local:
+	cd'$(srcdir!!!!!)/inc
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.
