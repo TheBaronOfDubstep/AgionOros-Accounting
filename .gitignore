@@ -1,11 +1,17 @@
-configure~ 
-autom4te*
-install-sh
-missing
-depcomp
-Makefile.in
-bin
-obj
-lib
-install-sh
-aclocal.m4
+# Build output
+/build/
+.deps/
+
+# Autoconf and Automake
+/aclocal.m4
+/autom4te.cache/
+/configure
+/config.[ls]*
+/Makefile
+/Makefile.in
+/depcomp
+/install-sh
+/missing
+
+# Backup files
+*~

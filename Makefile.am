@@ -26,5 +26,5 @@ install-data-local:
 
 CLEANFILES = $(objects) $(objects:.o=.d)
 
-<F9><F9><F9><F9><F9><F9><F9><F7><F9><F9><F9><F9>uninstall-local:
-	cd'$(srcdir!!!!!)/inc
+uninstall-local:
+	cd $(srcdir)/inc

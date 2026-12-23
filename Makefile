@@ -207,19 +207,19 @@ am__distuninstallcheck_listfiles = $(distuninstallcheck_listfiles) \
 distcleancheck_listfiles = \
   find . \( -type f -a \! \
             \( -name .nfs* -o -name .smb* -o -name .__afs* \) \) -print
-ACLOCAL = ${SHELL} '/home/owen/src/accounting/missing' aclocal-1.19
+ACLOCAL = ${SHELL} '/home/owen/src/AgionOros-Accounting/missing' aclocal-1.19
 AMTAR = $${TAR-tar}
 AM_DEFAULT_VERBOSITY = 1
-AUTOCONF = ${SHELL} '/home/owen/src/accounting/missing' autoconf
-AUTOHEADER = ${SHELL} '/home/owen/src/accounting/missing' autoheader
-AUTOMAKE = ${SHELL} '/home/owen/src/accounting/missing' automake-1.19
+AUTOCONF = ${SHELL} '/home/owen/src/AgionOros-Accounting/missing' autoconf
+AUTOHEADER = ${SHELL} '/home/owen/src/AgionOros-Accounting/missing' autoheader
+AUTOMAKE = ${SHELL} '/home/owen/src/AgionOros-Accounting/missing' automake-1.19
 AWK = gawk
 CPPFLAGS = 
 CSCOPE = cscope
 CTAGS = ctags
 CXX = g++
 CXXDEPMODE = depmode=gcc3
-CXXFLAGS = -g -O2
+CXXFLAGS = -O0 -g3 -fno-omit-frame-pointer
 CYGPATH_W = echo
 DBDIR = /var/db/accounting
 DEFS = -DPACKAGE_NAME=\"accounting\" -DPACKAGE_TARNAME=\"accounting\" -DPACKAGE_VERSION=\"0.0.1\" -DPACKAGE_STRING=\"accounting\ 0.0.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"accounting\" -DVERSION=\"0.0.1\" -DHAVE_STDIO_H=1 -DHAVE_STDLIB_H=1 -DHAVE_STRING_H=1 -DHAVE_INTTYPES_H=1 -DHAVE_STDINT_H=1 -DHAVE_STRINGS_H=1 -DHAVE_SYS_STAT_H=1 -DHAVE_SYS_TYPES_H=1 -DHAVE_UNISTD_H=1 -DSTDC_HEADERS=1 -DHAVE_CSTDINT=1 -DHAVE_STRING=1 -DHAVE_IOSTREAM=1 -DHAVE_LIBSQLITE3=1
@@ -238,7 +238,7 @@ LDFLAGS =
 LIBOBJS = 
 LIBS = -lsqlite3 
 LTLIBOBJS = 
-MAKEINFO = ${SHELL} '/home/owen/src/accounting/missing' makeinfo
+MAKEINFO = ${SHELL} '/home/owen/src/AgionOros-Accounting/missing' makeinfo
 MKDIR_P = /usr/bin/mkdir -p
 OBJEXT = o
 PACKAGE = accounting
@@ -253,10 +253,10 @@ SET_MAKE =
 SHELL = /bin/sh
 STRIP = 
 VERSION = 0.0.1
-abs_builddir = /home/owen/src/accounting
-abs_srcdir = /home/owen/src/accounting
-abs_top_builddir = /home/owen/src/accounting
-abs_top_srcdir = /home/owen/src/accounting
+abs_builddir = /home/owen/src/AgionOros-Accounting
+abs_srcdir = /home/owen/src/AgionOros-Accounting
+abs_top_builddir = /home/owen/src/AgionOros-Accounting
+abs_top_srcdir = /home/owen/src/AgionOros-Accounting
 ac_ct_CXX = g++
 am__include = include
 am__leading_dot = .
@@ -278,7 +278,7 @@ host_alias =
 htmldir = ${docdir}
 includedir = ${prefix}/include
 infodir = ${datarootdir}/info
-install_sh = ${SHELL} /home/owen/src/accounting/install-sh
+install_sh = ${SHELL} /home/owen/src/AgionOros-Accounting/install-sh
 libdir = ${exec_prefix}/lib
 libexecdir = ${exec_prefix}/libexec
 localedir = ${datarootdir}/locale
@@ -832,7 +832,7 @@ ps: ps-am
 
 ps-am:
 
-uninstall-am: uninstall-binPROGRAMS
+uninstall-am: uninstall-binPROGRAMS uninstall-local
 
 .MAKE: install-am install-strip
 
@@ -853,7 +853,8 @@ uninstall-am: uninstall-binPROGRAMS
 	install-strip installcheck installcheck-am installdirs \
 	maintainer-clean maintainer-clean-generic mostlyclean \
 	mostlyclean-compile mostlyclean-generic pdf pdf-am ps ps-am \
-	tags tags-am uninstall uninstall-am uninstall-binPROGRAMS
+	tags tags-am uninstall uninstall-am uninstall-binPROGRAMS \
+	uninstall-local
 
 .PRECIOUS: Makefile
 
@@ -869,8 +870,8 @@ install-data-local:
 	$(MKDIR_P) "$(DESTDIR)$(includedir)"
 	cp -r "$(srcdir)/inc/.*" "$(DESTDIR)$(includedir)/"
 
-<F9><F9><F9><F9><F9><F9><F9><F7><F9><F9><F9><F9>uninstall-local:
-	cd'$(srcdir!!!!!)/inc
+uninstall-local:
+	cd $(srcdir)/inc
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.
