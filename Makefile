@@ -125,7 +125,8 @@ DEFAULT_INCLUDES = -I.
 depcomp = $(SHELL) $(top_srcdir)/depcomp
 am__maybe_remake_depfiles = depfiles
 am__depfiles_remade = src/$(DEPDIR)/DatabaseHelper.Po \
-	src/$(DEPDIR)/Transaction.Po src/$(DEPDIR)/main.Po
+	src/$(DEPDIR)/Transaction.Po src/$(DEPDIR)/main.Po \
+	src/Workers/$(DEPDIR)/WorkerBase.Po
 am__mv = mv -f
 CXXCOMPILE = $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) \
 	$(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS)
@@ -260,7 +261,9 @@ LIBOBJS =
 LIBS = -lsqlite3 
 LTLIBOBJS = 
 MAKEINFO = ${SHELL} '/home/owen/src/AgionOros-Accounting/missing' makeinfo
+MARCH = alderlake
 MKDIR_P = /usr/bin/mkdir -p
+MTUNE = alderlake
 OBJEXT = o
 PACKAGE = accounting
 PACKAGE_BUGREPORT = 
@@ -321,9 +324,9 @@ top_build_prefix =
 top_builddir = .
 top_srcdir = .
 AM_CPPFLAGS = -I$(top_srcdir)/inc -DACCOUNTING_DBDIR='"$(DBDIR)"' -DACCOUNTING_SQLDIR='"$(sqldir)"'
-AM_CXXFLAGS = -Wall -Wextra -O3 -march=alderlake -mtune=alderlake -pipe
+AM_CXXFLAGS = -Wall -Wextra -O3 -march=$(MARCH) -mtune=$(MTUNE) -pipe -std=c++23
 DB_GROUP = accounting
-cpp_files = src/main.cpp src/Transaction.cpp src/DatabaseHelper.cpp
+cpp_files = src/main.cpp src/Transaction.cpp src/DatabaseHelper.cpp src/Workers/WorkerBase.cpp
 objects = $(cpp_files:src/%.cpp=build/obj/%.o)
 sqldir = $(pkgdatadir)/sql
 dist_man_MANS = manpages/accounting.1
@@ -423,6 +426,14 @@ src/Transaction.$(OBJEXT): src/$(am__dirstamp) \
 	src/$(DEPDIR)/$(am__dirstamp)
 src/DatabaseHelper.$(OBJEXT): src/$(am__dirstamp) \
 	src/$(DEPDIR)/$(am__dirstamp)
+src/Workers/$(am__dirstamp):
+	@$(MKDIR_P) src/Workers
+	@: >>src/Workers/$(am__dirstamp)
+src/Workers/$(DEPDIR)/$(am__dirstamp):
+	@$(MKDIR_P) src/Workers/$(DEPDIR)
+	@: >>src/Workers/$(DEPDIR)/$(am__dirstamp)
+src/Workers/WorkerBase.$(OBJEXT): src/Workers/$(am__dirstamp) \
+	src/Workers/$(DEPDIR)/$(am__dirstamp)
 build/bin/$(am__dirstamp):
 	@$(MKDIR_P) build/bin
 	@: >>build/bin/$(am__dirstamp)
@@ -434,6 +445,7 @@ build/bin/accounting$(EXEEXT): $(build_bin_accounting_OBJECTS) $(build_bin_accou
 mostlyclean-compile:
 	-rm -f *.$(OBJEXT)
 	-rm -f src/*.$(OBJEXT)
+	-rm -f src/Workers/*.$(OBJEXT)
 
 distclean-compile:
 	-rm -f *.tab.c
@@ -441,6 +453,7 @@ distclean-compile:
 include src/$(DEPDIR)/DatabaseHelper.Po # am--include-marker
 include src/$(DEPDIR)/Transaction.Po # am--include-marker
 include src/$(DEPDIR)/main.Po # am--include-marker
+include src/Workers/$(DEPDIR)/WorkerBase.Po # am--include-marker
 
 $(am__depfiles_remade):
 	@$(MKDIR_P) $(@D)
@@ -847,6 +860,8 @@ distclean-generic:
 	-$(am__rm_f) build/bin/$(am__dirstamp)
 	-$(am__rm_f) src/$(DEPDIR)/$(am__dirstamp)
 	-$(am__rm_f) src/$(am__dirstamp)
+	-$(am__rm_f) src/Workers/$(DEPDIR)/$(am__dirstamp)
+	-$(am__rm_f) src/Workers/$(am__dirstamp)
 
 maintainer-clean-generic:
 	@echo "This command is intended for maintainers to use"
@@ -860,6 +875,7 @@ distclean: distclean-am
 	-rm -f src/$(DEPDIR)/DatabaseHelper.Po
 	-rm -f src/$(DEPDIR)/Transaction.Po
 	-rm -f src/$(DEPDIR)/main.Po
+	-rm -f src/Workers/$(DEPDIR)/WorkerBase.Po
 	-rm -f Makefile
 distclean-am: clean-am distclean-compile distclean-generic \
 	distclean-tags
@@ -911,6 +927,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f src/$(DEPDIR)/DatabaseHelper.Po
 	-rm -f src/$(DEPDIR)/Transaction.Po
 	-rm -f src/$(DEPDIR)/main.Po
+	-rm -f src/Workers/$(DEPDIR)/WorkerBase.Po
 	-rm -f Makefile
 maintainer-clean-am: distclean-am maintainer-clean-generic
 
@@ -977,7 +994,11 @@ uninstall-hook:
 	cd "$(srcdir)/inc" && find . -type f ! -name '*.hxx' -exec rm -f "$(DESTDIR)$(includedir)/{}" \;
 	cd "$(srcdir)/inc" && find . -mindepth 1 -depth -type d -exec rmdir --ignore-fail-on-non-empty "$(DESTDIR)$(includedir)/{}" \;
 	-rmdir "$(DESTDIR)$(sqldir)" "$(DESTDIR)$(pkgdatadir)"
-	-rmdir "$(DESTDIR)$(DBDIR)"
+	@if [ -n "$$(ls -A "$(DESTDIR)$(DBDIR)" 2>/dev/null)" ]; then \
+	  echo "Leaving the files in $(DESTDIR)$(DBDIR)"; \
+	elif [ -d "$(DESTDIR)$(DBDIR)" ]; then \
+	  rmdir "$(DESTDIR)$(DBDIR)"; \
+	fi
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.

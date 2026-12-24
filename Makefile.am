@@ -1,11 +1,11 @@
 AM_CPPFLAGS = -I$(top_srcdir)/inc -DACCOUNTING_DBDIR='"$(DBDIR)"' -DACCOUNTING_SQLDIR='"$(sqldir)"'
-AM_CXXFLAGS = -Wall -Wextra -O3 -march=alderlake -mtune=alderlake -pipe
+AM_CXXFLAGS = -Wall -Wextra -O3 -march=$(MARCH) -mtune=$(MTUNE) -pipe -std=c++23
 
 DB_GROUP = accounting
 
 bin_PROGRAMS = build/bin/accounting
 
-cpp_files = src/main.cpp src/Transaction.cpp src/DatabaseHelper.cpp
+cpp_files = src/main.cpp src/Transaction.cpp src/DatabaseHelper.cpp src/Workers/WorkerBase.cpp
 objects = $(cpp_files:src/%.cpp=build/obj/%.o)
 
 sqldir = $(pkgdatadir)/sql
@@ -37,6 +37,10 @@ uninstall-hook:
 	cd "$(srcdir)/inc" && find . -type f ! -name '*.hxx' -exec rm -f "$(DESTDIR)$(includedir)/{}" \;
 	cd "$(srcdir)/inc" && find . -mindepth 1 -depth -type d -exec rmdir --ignore-fail-on-non-empty "$(DESTDIR)$(includedir)/{}" \;
 	-rmdir "$(DESTDIR)$(sqldir)" "$(DESTDIR)$(pkgdatadir)"
-	-rmdir "$(DESTDIR)$(DBDIR)"
+	@if [ -n "$$(ls -A "$(DESTDIR)$(DBDIR)" 2>/dev/null)" ]; then \
+	  echo "Leaving the files in $(DESTDIR)$(DBDIR)"; \
+	elif [ -d "$(DESTDIR)$(DBDIR)" ]; then \
+	  rmdir "$(DESTDIR)$(DBDIR)"; \
+	fi
 
 CLEANFILES = $(objects) $(objects:.o=.d)
