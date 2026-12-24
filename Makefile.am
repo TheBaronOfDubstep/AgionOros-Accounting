@@ -10,7 +10,7 @@ objects = $(cpp_files:src/%.cpp=build/obj/%.o)
 
 sqldir = $(pkgdatadir)/sql
 
-dist_man_MANS = $(wildcard manpages/*)
+dist_man_MANS = manpages/accounting.1
 
 dist_sql_DATA = $(wildcard sql/*.sql)
 
