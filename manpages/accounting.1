@@ -1,0 +1,60 @@
+.Dd December 24, 2026
+.Dt ACCOUNTING 1
+.Os
+.Sh NAME
+.Nm accounting
+.Nd open a personal double-entry accounting database
+.Sh SYNOPSIS
+.Nm
+.Sh DESCRIPTION
+The
+.Nm
+utility opens the accounting database of the invoking user,
+creating it if it does not exist.
+The user is determined by the effective user ID,
+and the database is named after the corresponding login name.
+.Pp
+The utility takes no options and reads nothing from standard input.
+.Pp
+Databases are kept in a shared directory
+that only members of the
+.Sy accounting
+group may write to.
+The utility is installed set-group-ID
+.Sy accounting ,
+so users need not be members of that group.
+It runs with a file creation mask of 077,
+so that a database it creates is accessible only to its owner.
+.Sh FILES
+.Bl -tag -width Ds
+.It Pa /var/db/accounting/ Ns Ar user Ns Pa .db
+The database of
+.Ar user .
+The directory can be changed at build time with the
+.Fl -with-dbdir
+option of
+.Pa configure .
+.It Pa /usr/local/share/accounting/sql/
+SQL definitions of the database schema.
+The location depends on the installation prefix.
+.El
+.Sh EXIT STATUS
+.Ex -std
+.Sh EXAMPLES
+Create or open your database:
+.Pp
+.Dl $ accounting
+.Sh DIAGNOSTICS
+.Bl -diag
+.It "Cannot open path: reason"
+The database could not be opened or created.
+Check that the database directory exists,
+and that the utility is installed set-group-ID
+.Sy accounting .
+.El
+.Sh SEE ALSO
+.Xr sqlite3 1
+.Sh BUGS
+The schema files are installed but not yet loaded,
+so a newly created database contains no tables.
+Command line arguments are silently ignored.
