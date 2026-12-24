@@ -10,6 +10,8 @@ objects = $(cpp_files:src/%.cpp=build/obj/%.o)
 
 sqldir = $(pkgdatadir)/sql
 
+dist_man_MANS = $(wildcard manpages/*)
+
 dist_sql_DATA = $(wildcard sql/*.sql)
 
 build_bin_accounting_SOURCES = 
@@ -24,11 +26,17 @@ $(objects): build/obj/%.o: src/%.cpp
 -include $(objects:.o=.d)
 
 install-data-local:
-	install -d -m 2755 -g "$(DB_GROUP)" -o root "$(DESTDIR)$(DBDIR)"
+	install -d -m 3770 -g "$(DB_GROUP)" -o root "$(DESTDIR)$(DBDIR)"
 	$(MKDIR_P) "$(DESTDIR)$(includedir)"	
 	rsync -r --exclude='*.hxx' "$(srcdir)/inc/" "$(DESTDIR)$(includedir)/"
 
-CLEANFILES = $(objects) $(objects:.o=.d)
+install-exec-hook:	
+	install -m 2755 -o root -g"$(DB_GROUP)"  "$(bin_PROGRAMS)" "$(DESTDIR)$(bindir)/$(notdir $(bin_PROGRAMS))"
 
-uninstall-local:
-	cd $(srcdir)/inc
+uninstall-hook:
+	cd "$(srcdir)/inc" && find . -type f ! -name '*.hxx' -exec rm -f "$(DESTDIR)$(includedir)/{}" \;
+	cd "$(srcdir)/inc" && find . -mindepth 1 -depth -type d -exec rmdir --ignore-fail-on-non-empty "$(DESTDIR)$(includedir)/{}" \;
+	-rmdir "$(DESTDIR)$(sqldir)" "$(DESTDIR)$(pkgdatadir)"
+	-rmdir "$(DESTDIR)$(DBDIR)"
+
+CLEANFILES = $(objects) $(objects:.o=.d)

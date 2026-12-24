@@ -193,7 +193,8 @@ am__define_uniq_tagged_files = \
     if test -f "$$i"; then echo $$i; else echo $(srcdir)/$$i; fi; \
   done | $(am__uniquify_input)`
 AM_RECURSIVE_TARGETS = cscope
-am__DIST_COMMON = $(srcdir)/Makefile.in depcomp install-sh missing
+am__DIST_COMMON = $(dist_man_MANS) $(srcdir)/Makefile.in depcomp \
+	install-sh missing
 DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
 distdir = $(PACKAGE)-$(VERSION)
 top_distdir = $(distdir)
@@ -235,7 +236,7 @@ CSCOPE = cscope
 CTAGS = ctags
 CXX = g++
 CXXDEPMODE = depmode=gcc3
-CXXFLAGS = -O0 -g3 -fno-omit-frame-pointer
+CXXFLAGS = -g -O2
 CYGPATH_W = echo
 DBDIR = /var/db/accounting
 DEFS = -DPACKAGE_NAME=\"accounting\" -DPACKAGE_TARNAME=\"accounting\" -DPACKAGE_VERSION=\"0.0.1\" -DPACKAGE_STRING=\"accounting\ 0.0.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"accounting\" -DVERSION=\"0.0.1\" -DHAVE_STDIO_H=1 -DHAVE_STDLIB_H=1 -DHAVE_STRING_H=1 -DHAVE_INTTYPES_H=1 -DHAVE_STDINT_H=1 -DHAVE_STRINGS_H=1 -DHAVE_SYS_STAT_H=1 -DHAVE_SYS_TYPES_H=1 -DHAVE_UNISTD_H=1 -DSTDC_HEADERS=1 -DHAVE_CSTDINT=1 -DHAVE_STRING=1 -DHAVE_IOSTREAM=1 -DHAVE_LIBSQLITE3=1
@@ -321,6 +322,7 @@ DB_GROUP = accounting
 cpp_files = src/main.cpp src/Transaction.cpp src/DatabaseHelper.cpp
 objects = $(cpp_files:src/%.cpp=build/obj/%.o)
 sqldir = $(pkgdatadir)/sql
+dist_man_MANS = $(wildcard manpages/*)
 dist_sql_DATA = $(wildcard sql/*.sql)
 build_bin_accounting_SOURCES = 
 EXTRA_build_bin_accounting_SOURCES = $(cpp_files)
@@ -834,7 +836,8 @@ install-dvi: install-dvi-am
 install-dvi-am:
 
 install-exec-am: install-binPROGRAMS
-
+	@$(NORMAL_INSTALL)
+	$(MAKE) $(AM_MAKEFLAGS) install-exec-hook
 install-html: install-html-am
 
 install-html-am:
@@ -876,10 +879,10 @@ ps: ps-am
 
 ps-am:
 
-uninstall-am: uninstall-binPROGRAMS uninstall-dist_sqlDATA \
-	uninstall-local
-
-.MAKE: install-am install-strip
+uninstall-am: uninstall-binPROGRAMS uninstall-dist_sqlDATA
+	@$(NORMAL_INSTALL)
+	$(MAKE) $(AM_MAKEFLAGS) uninstall-hook
+.MAKE: install-am install-exec-am install-strip uninstall-am
 
 .PHONY: CTAGS GTAGS TAGS all all-am am--depfiles am--dist-bzip2 \
 	am--dist-bzip3 am--dist-gzip am--dist-lzip am--dist-shar \
@@ -893,14 +896,14 @@ uninstall-am: uninstall-binPROGRAMS uninstall-dist_sqlDATA \
 	html-am info info-am install install-am install-binPROGRAMS \
 	install-data install-data-am install-data-local \
 	install-dist_sqlDATA install-dvi install-dvi-am install-exec \
-	install-exec-am install-html install-html-am install-info \
-	install-info-am install-man install-pdf install-pdf-am \
-	install-ps install-ps-am install-strip installcheck \
-	installcheck-am installdirs maintainer-clean \
+	install-exec-am install-exec-hook install-html install-html-am \
+	install-info install-info-am install-man install-pdf \
+	install-pdf-am install-ps install-ps-am install-strip \
+	installcheck installcheck-am installdirs maintainer-clean \
 	maintainer-clean-generic mostlyclean mostlyclean-compile \
 	mostlyclean-generic pdf pdf-am ps ps-am tags tags-am uninstall \
 	uninstall-am uninstall-binPROGRAMS uninstall-dist_sqlDATA \
-	uninstall-local
+	uninstall-hook
 
 .PRECIOUS: Makefile
 
@@ -912,12 +915,18 @@ $(objects): build/obj/%.o: src/%.cpp
 -include $(objects:.o=.d)
 
 install-data-local:
-	install -d -m 3770 -g "$(DB_GROUP)" "$(DESTDIR)$(DBDIR)"
+	install -d -m 3770 -g "$(DB_GROUP)" -o root "$(DESTDIR)$(DBDIR)"
 	$(MKDIR_P) "$(DESTDIR)$(includedir)"	
 	rsync -r --exclude='*.hxx' "$(srcdir)/inc/" "$(DESTDIR)$(includedir)/"
 
-uninstall-local:
-	cd $(srcdir)/inc
+install-exec-hook:	
+	install -m 2755 -o root -g"$(DB_GROUP)"  "$(bin_PROGRAMS)" "$(DESTDIR)$(bindir)/$(notdir $(bin_PROGRAMS))"
+
+uninstall-hook:
+	cd "$(srcdir)/inc" && find . -type f ! -name '*.hxx' -exec rm -f "$(DESTDIR)$(includedir)/{}" \;
+	cd "$(srcdir)/inc" && find . -mindepth 1 -depth -type d -exec rmdir --ignore-fail-on-non-empty "$(DESTDIR)$(includedir)/{}" \;
+	-rmdir "$(DESTDIR)$(sqldir)" "$(DESTDIR)$(pkgdatadir)"
+	-rmdir "$(DESTDIR)$(DBDIR)"
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.
