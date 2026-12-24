@@ -14,5 +14,7 @@
 /install-sh
 /missing
 
+.deps/
+
 # Backup files
 *~
