@@ -2,7 +2,7 @@
 #include <cstdint>
 #include "AgionOros/Accounting/Transaction"
 
-using namespace Accounting;
+using namespace AgionOros::Accounting;
 
 long Transaction::get_id() {
   return this->_id;
