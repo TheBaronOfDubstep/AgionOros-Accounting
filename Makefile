@@ -106,9 +106,9 @@ am__installdirs = "$(DESTDIR)$(bindir)" "$(DESTDIR)$(man1dir)" \
 	"$(DESTDIR)$(sqldir)"
 PROGRAMS = $(bin_PROGRAMS)
 am_build_bin_accounting_OBJECTS =
-am__dirstamp = $(am__leading_dot)dirstamp
 build_bin_accounting_OBJECTS = $(am_build_bin_accounting_OBJECTS)
-am__DEPENDENCIES_1 = $(cpp_files)
+am__DEPENDENCIES_1 =
+am__dirstamp = $(am__leading_dot)dirstamp
 AM_V_P = $(am__v_P_$(V))
 am__v_P_ = $(am__v_P_$(AM_DEFAULT_VERBOSITY))
 am__v_P_0 = false
@@ -124,10 +124,7 @@ am__v_at_1 =
 DEFAULT_INCLUDES = -I.
 depcomp = $(SHELL) $(top_srcdir)/depcomp
 am__maybe_remake_depfiles = depfiles
-am__depfiles_remade = src/$(DEPDIR)/ArgumentChainElement.Po \
-	src/$(DEPDIR)/ArgumentChainHelper.Po \
-	src/$(DEPDIR)/DatabaseHelper.Po src/$(DEPDIR)/Transaction.Po \
-	src/$(DEPDIR)/main.Po src/Workers/$(DEPDIR)/WorkerBase.Po
+am__depfiles_remade = ./$(DEPDIR)/dummy.Po
 am__mv = mv -f
 CXXCOMPILE = $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) \
 	$(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS)
@@ -143,9 +140,8 @@ am__v_CXXLD_ = $(am__v_CXXLD_$(AM_DEFAULT_VERBOSITY))
 am__v_CXXLD_0 = @echo "  CXXLD   " $@;
 am__v_CXXLD_1 = 
 SOURCES = $(build_bin_accounting_SOURCES) \
-	$(EXTRA_build_bin_accounting_SOURCES)
-DIST_SOURCES = $(build_bin_accounting_SOURCES) \
-	$(EXTRA_build_bin_accounting_SOURCES)
+	$(nodist_EXTRA_build_bin_accounting_SOURCES)
+DIST_SOURCES = $(build_bin_accounting_SOURCES)
 am__can_run_installinfo = \
   case $$AM_UPDATE_INFO_DIR in \
     n|no|NO) false;; \
@@ -327,13 +323,13 @@ top_srcdir = .
 AM_CPPFLAGS = -I$(top_srcdir)/inc -DACCOUNTING_DBDIR='"$(DBDIR)"' -DACCOUNTING_SQLDIR='"$(sqldir)"'
 AM_CXXFLAGS = -Wall -Wextra -O3 -march=$(MARCH) -mtune=$(MTUNE) -pipe -std=c++23
 DB_GROUP = accounting
-cpp_files = src/main.cpp src/Transaction.cpp src/DatabaseHelper.cpp src/Workers/WorkerBase.cpp src/ArgumentChainHelper.cpp src/ArgumentChainElement.cpp
+EXTRA_DIST = sources.mk $(cpp_files)
 objects = $(cpp_files:src/%.cpp=build/obj/%.o)
 sqldir = $(pkgdatadir)/sql
 dist_man_MANS = manpages/accounting.1
 dist_sql_DATA = $(wildcard sql/*.sql)
 build_bin_accounting_SOURCES = 
-EXTRA_build_bin_accounting_SOURCES = $(cpp_files)
+nodist_EXTRA_build_bin_accounting_SOURCES = dummy.cpp
 build_bin_accounting_LDADD = $(objects)
 build_bin_accounting_DEPENDENCIES = $(objects)
 CLEANFILES = $(objects) $(objects:.o=.d)
@@ -416,29 +412,6 @@ uninstall-binPROGRAMS:
 
 clean-binPROGRAMS:
 	-$(am__rm_f) $(bin_PROGRAMS)
-src/$(am__dirstamp):
-	@$(MKDIR_P) src
-	@: >>src/$(am__dirstamp)
-src/$(DEPDIR)/$(am__dirstamp):
-	@$(MKDIR_P) src/$(DEPDIR)
-	@: >>src/$(DEPDIR)/$(am__dirstamp)
-src/main.$(OBJEXT): src/$(am__dirstamp) src/$(DEPDIR)/$(am__dirstamp)
-src/Transaction.$(OBJEXT): src/$(am__dirstamp) \
-	src/$(DEPDIR)/$(am__dirstamp)
-src/DatabaseHelper.$(OBJEXT): src/$(am__dirstamp) \
-	src/$(DEPDIR)/$(am__dirstamp)
-src/Workers/$(am__dirstamp):
-	@$(MKDIR_P) src/Workers
-	@: >>src/Workers/$(am__dirstamp)
-src/Workers/$(DEPDIR)/$(am__dirstamp):
-	@$(MKDIR_P) src/Workers/$(DEPDIR)
-	@: >>src/Workers/$(DEPDIR)/$(am__dirstamp)
-src/Workers/WorkerBase.$(OBJEXT): src/Workers/$(am__dirstamp) \
-	src/Workers/$(DEPDIR)/$(am__dirstamp)
-src/ArgumentChainHelper.$(OBJEXT): src/$(am__dirstamp) \
-	src/$(DEPDIR)/$(am__dirstamp)
-src/ArgumentChainElement.$(OBJEXT): src/$(am__dirstamp) \
-	src/$(DEPDIR)/$(am__dirstamp)
 build/bin/$(am__dirstamp):
 	@$(MKDIR_P) build/bin
 	@: >>build/bin/$(am__dirstamp)
@@ -449,18 +422,11 @@ build/bin/accounting$(EXEEXT): $(build_bin_accounting_OBJECTS) $(build_bin_accou
 
 mostlyclean-compile:
 	-rm -f *.$(OBJEXT)
-	-rm -f src/*.$(OBJEXT)
-	-rm -f src/Workers/*.$(OBJEXT)
 
 distclean-compile:
 	-rm -f *.tab.c
 
-include src/$(DEPDIR)/ArgumentChainElement.Po # am--include-marker
-include src/$(DEPDIR)/ArgumentChainHelper.Po # am--include-marker
-include src/$(DEPDIR)/DatabaseHelper.Po # am--include-marker
-include src/$(DEPDIR)/Transaction.Po # am--include-marker
-include src/$(DEPDIR)/main.Po # am--include-marker
-include src/Workers/$(DEPDIR)/WorkerBase.Po # am--include-marker
+include ./$(DEPDIR)/dummy.Po # am--include-marker
 
 $(am__depfiles_remade):
 	@$(MKDIR_P) $(@D)
@@ -865,10 +831,6 @@ distclean-generic:
 	-$(am__rm_f) $(CONFIG_CLEAN_FILES)
 	-test . = "$(srcdir)" || $(am__rm_f) $(CONFIG_CLEAN_VPATH_FILES)
 	-$(am__rm_f) build/bin/$(am__dirstamp)
-	-$(am__rm_f) src/$(DEPDIR)/$(am__dirstamp)
-	-$(am__rm_f) src/$(am__dirstamp)
-	-$(am__rm_f) src/Workers/$(DEPDIR)/$(am__dirstamp)
-	-$(am__rm_f) src/Workers/$(am__dirstamp)
 
 maintainer-clean-generic:
 	@echo "This command is intended for maintainers to use"
@@ -879,12 +841,7 @@ clean-am: clean-binPROGRAMS clean-generic mostlyclean-am
 
 distclean: distclean-am
 	-rm -f $(am__CONFIG_DISTCLEAN_FILES)
-	-rm -f src/$(DEPDIR)/ArgumentChainElement.Po
-	-rm -f src/$(DEPDIR)/ArgumentChainHelper.Po
-	-rm -f src/$(DEPDIR)/DatabaseHelper.Po
-	-rm -f src/$(DEPDIR)/Transaction.Po
-	-rm -f src/$(DEPDIR)/main.Po
-	-rm -f src/Workers/$(DEPDIR)/WorkerBase.Po
+	-rm -f ./$(DEPDIR)/dummy.Po
 	-rm -f Makefile
 distclean-am: clean-am distclean-compile distclean-generic \
 	distclean-tags
@@ -933,12 +890,7 @@ installcheck-am:
 maintainer-clean: maintainer-clean-am
 	-rm -f $(am__CONFIG_DISTCLEAN_FILES)
 	-rm -rf $(top_srcdir)/autom4te.cache
-	-rm -f src/$(DEPDIR)/ArgumentChainElement.Po
-	-rm -f src/$(DEPDIR)/ArgumentChainHelper.Po
-	-rm -f src/$(DEPDIR)/DatabaseHelper.Po
-	-rm -f src/$(DEPDIR)/Transaction.Po
-	-rm -f src/$(DEPDIR)/main.Po
-	-rm -f src/Workers/$(DEPDIR)/WorkerBase.Po
+	-rm -f ./$(DEPDIR)/dummy.Po
 	-rm -f Makefile
 maintainer-clean-am: distclean-am maintainer-clean-generic
 
@@ -986,6 +938,8 @@ uninstall-man: uninstall-man1
 
 .PRECIOUS: Makefile
 
+
+-include $(srcdir)/sources.mk
 
 $(objects): build/obj/%.o: src/%.cpp
 	$(MKDIR_P) $(@D)

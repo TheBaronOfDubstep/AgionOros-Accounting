@@ -4,30 +4,48 @@
 
 using namespace AgionOros::Accounting;
 
-long Transaction::get_id() {
+long Transaction::id(void) const
+{
   return this->_id;
-};
+}
 
-int64_t Transaction::get_timestamp() {
-  return this->_timestamp;
-};
+void Transaction::id(long id)
+{
+  this->_id = id;
+}
 
-int64_t Transaction::get_amount() {
+int64_t Transaction::amount(void) const
+{
   return this->_amount;
-};
+}
 
-std::string Transaction::get_description() {
+void Transaction::amount(int64_t amount)
+{
+  this->_amount = amount;
+}
+
+int64_t Transaction::timestamp(void) const
+{
+  return this->_timestamp;
+}
+
+void Transaction::timestamp(int64_t timestamp)
+{
+  this->_timestamp = timestamp;
+}
+
+std::string Transaction::description(void) const
+{
   return this->_description;
-};
+}
 
-void Transaction::set_timestamp(int64_t value) {
-  this->_amount = value;
-};
+void Transaction::description(std::string description)
+{
+  this->_description = description;
+}
 
-void Transaction::set_amount(int64_t value) {
-  this->_amount = value;
-};
-
-void Transaction::set_description(std::string value) {
-  this->_description = value;
-};
+Transaction::Transaction(long id, int64_t amount, int64_t timestamp, std::string description)
+  : _id(id), _amount(amount), _timestamp(timestamp), _description(description)
+{
+  
+}

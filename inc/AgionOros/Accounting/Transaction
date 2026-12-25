@@ -6,19 +6,20 @@
 namespace AgionOros::Accounting {
   class Transaction {
   private:
-    std::string _description;
-    int64_t _amount = 0;
     long _id = 0;
+    int64_t _amount = 0;
     int64_t _timestamp;
+    std::string _description;
 
   public:
-    std::string get_description();
-    int64_t get_amount();
-    long get_id();
-    int64_t get_timestamp();
-
-    void set_description(std::string value);
-    void set_amount(int64_t value);
-    void set_timestamp(int64_t value);
+    Transaction(long, int64_t, int64_t, std::string);
+    std::string description() const;
+    void description(std::string);
+    long id(void) const;
+    void id(long);
+    int64_t amount(void) const;
+    void amount(int64_t);
+    int64_t timestamp(void) const;
+    void timestamp(int64_t);
   };
 }

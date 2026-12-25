@@ -1,0 +1,21 @@
+#pragma once
+
+#include "__safeguards.hxx"
+#include <string>
+#include <iostream>
+
+namespace AgionOros::Accounting
+{
+    class Ledger
+    {
+        private:
+            long _id;
+            std::string _name;
+            std::string _description;
+        public:
+            Ledger(long, std::string, std::string);
+            long id(void) const;
+            std::string name(void) const;
+            std::string description(void) const;
+    };
+}

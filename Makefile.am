@@ -5,7 +5,9 @@ DB_GROUP = accounting
 
 bin_PROGRAMS = build/bin/accounting
 
-cpp_files = src/main.cpp src/Transaction.cpp src/DatabaseHelper.cpp src/Workers/WorkerBase.cpp src/ArgumentChainHelper.cpp src/ArgumentChainElement.cpp
+-include $(srcdir)/sources.mk
+EXTRA_DIST = sources.mk $(cpp_files)
+
 objects = $(cpp_files:src/%.cpp=build/obj/%.o)
 
 sqldir = $(pkgdatadir)/sql
@@ -15,7 +17,7 @@ dist_man_MANS = manpages/accounting.1
 dist_sql_DATA = $(wildcard sql/*.sql)
 
 build_bin_accounting_SOURCES = 
-EXTRA_build_bin_accounting_SOURCES = $(cpp_files)
+nodist_EXTRA_build_bin_accounting_SOURCES = dummy.cpp
 build_bin_accounting_LDADD = $(objects)
 build_bin_accounting_DEPENDENCIES = $(objects)
 
