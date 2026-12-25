@@ -6,7 +6,7 @@
       "type": "cppdbg",
       "request": "launch",
       "program": "${workspaceFolder}/build/bin/accounting",
-      "args": [],
+      "args": ["accounts", "list"],
       "stopAtEntry": false,
       "cwd": "${workspaceFolder}",
       "environment": [],

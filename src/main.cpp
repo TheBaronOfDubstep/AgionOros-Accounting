@@ -4,6 +4,8 @@
 #include <iostream>
 #include <sys/stat.h>
 #include "DatabaseHelper.hxx"
+#include "ArgumentChainHelper.hxx"
+#include "ArgumentChainElement.hxx"
 #include "__safeguards.hxx"
 
 using namespace std;
@@ -27,7 +29,9 @@ int main(int argc, char* argv[])
     std::cerr << e.what() << '\n';
     return EXIT_FAILURE;
   }
-  
 
+  ArgumentChainElement* arguments = ArgumentChainHelper::CreateArgumentChain(argc, argv);
+
+  delete arguments;
   return EXIT_SUCCESS;
 }

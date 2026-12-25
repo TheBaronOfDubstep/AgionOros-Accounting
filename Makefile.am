@@ -5,7 +5,7 @@ DB_GROUP = accounting
 
 bin_PROGRAMS = build/bin/accounting
 
-cpp_files = src/main.cpp src/Transaction.cpp src/DatabaseHelper.cpp src/Workers/WorkerBase.cpp
+cpp_files = src/main.cpp src/Transaction.cpp src/DatabaseHelper.cpp src/Workers/WorkerBase.cpp src/ArgumentChainHelper.cpp src/ArgumentChainElement.cpp
 objects = $(cpp_files:src/%.cpp=build/obj/%.o)
 
 sqldir = $(pkgdatadir)/sql

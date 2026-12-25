@@ -124,9 +124,10 @@ am__v_at_1 =
 DEFAULT_INCLUDES = -I.
 depcomp = $(SHELL) $(top_srcdir)/depcomp
 am__maybe_remake_depfiles = depfiles
-am__depfiles_remade = src/$(DEPDIR)/DatabaseHelper.Po \
-	src/$(DEPDIR)/Transaction.Po src/$(DEPDIR)/main.Po \
-	src/Workers/$(DEPDIR)/WorkerBase.Po
+am__depfiles_remade = src/$(DEPDIR)/ArgumentChainElement.Po \
+	src/$(DEPDIR)/ArgumentChainHelper.Po \
+	src/$(DEPDIR)/DatabaseHelper.Po src/$(DEPDIR)/Transaction.Po \
+	src/$(DEPDIR)/main.Po src/Workers/$(DEPDIR)/WorkerBase.Po
 am__mv = mv -f
 CXXCOMPILE = $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) \
 	$(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS)
@@ -241,7 +242,7 @@ CSCOPE = cscope
 CTAGS = ctags
 CXX = g++
 CXXDEPMODE = depmode=gcc3
-CXXFLAGS = -g -O2
+CXXFLAGS = -O0 -g3 -fno-omit-frame-pointer
 CYGPATH_W = echo
 DBDIR = /var/db/accounting
 DEFS = -DPACKAGE_NAME=\"accounting\" -DPACKAGE_TARNAME=\"accounting\" -DPACKAGE_VERSION=\"0.0.1\" -DPACKAGE_STRING=\"accounting\ 0.0.1\" -DPACKAGE_BUGREPORT=\"\" -DPACKAGE_URL=\"\" -DPACKAGE=\"accounting\" -DVERSION=\"0.0.1\" -DHAVE_STDIO_H=1 -DHAVE_STDLIB_H=1 -DHAVE_STRING_H=1 -DHAVE_INTTYPES_H=1 -DHAVE_STDINT_H=1 -DHAVE_STRINGS_H=1 -DHAVE_SYS_STAT_H=1 -DHAVE_SYS_TYPES_H=1 -DHAVE_UNISTD_H=1 -DSTDC_HEADERS=1 -DHAVE_CSTDINT=1 -DHAVE_STRING=1 -DHAVE_IOSTREAM=1 -DHAVE_LIBSQLITE3=1
@@ -326,7 +327,7 @@ top_srcdir = .
 AM_CPPFLAGS = -I$(top_srcdir)/inc -DACCOUNTING_DBDIR='"$(DBDIR)"' -DACCOUNTING_SQLDIR='"$(sqldir)"'
 AM_CXXFLAGS = -Wall -Wextra -O3 -march=$(MARCH) -mtune=$(MTUNE) -pipe -std=c++23
 DB_GROUP = accounting
-cpp_files = src/main.cpp src/Transaction.cpp src/DatabaseHelper.cpp src/Workers/WorkerBase.cpp
+cpp_files = src/main.cpp src/Transaction.cpp src/DatabaseHelper.cpp src/Workers/WorkerBase.cpp src/ArgumentChainHelper.cpp src/ArgumentChainElement.cpp
 objects = $(cpp_files:src/%.cpp=build/obj/%.o)
 sqldir = $(pkgdatadir)/sql
 dist_man_MANS = manpages/accounting.1
@@ -434,6 +435,10 @@ src/Workers/$(DEPDIR)/$(am__dirstamp):
 	@: >>src/Workers/$(DEPDIR)/$(am__dirstamp)
 src/Workers/WorkerBase.$(OBJEXT): src/Workers/$(am__dirstamp) \
 	src/Workers/$(DEPDIR)/$(am__dirstamp)
+src/ArgumentChainHelper.$(OBJEXT): src/$(am__dirstamp) \
+	src/$(DEPDIR)/$(am__dirstamp)
+src/ArgumentChainElement.$(OBJEXT): src/$(am__dirstamp) \
+	src/$(DEPDIR)/$(am__dirstamp)
 build/bin/$(am__dirstamp):
 	@$(MKDIR_P) build/bin
 	@: >>build/bin/$(am__dirstamp)
@@ -450,6 +455,8 @@ mostlyclean-compile:
 distclean-compile:
 	-rm -f *.tab.c
 
+include src/$(DEPDIR)/ArgumentChainElement.Po # am--include-marker
+include src/$(DEPDIR)/ArgumentChainHelper.Po # am--include-marker
 include src/$(DEPDIR)/DatabaseHelper.Po # am--include-marker
 include src/$(DEPDIR)/Transaction.Po # am--include-marker
 include src/$(DEPDIR)/main.Po # am--include-marker
@@ -872,6 +879,8 @@ clean-am: clean-binPROGRAMS clean-generic mostlyclean-am
 
 distclean: distclean-am
 	-rm -f $(am__CONFIG_DISTCLEAN_FILES)
+	-rm -f src/$(DEPDIR)/ArgumentChainElement.Po
+	-rm -f src/$(DEPDIR)/ArgumentChainHelper.Po
 	-rm -f src/$(DEPDIR)/DatabaseHelper.Po
 	-rm -f src/$(DEPDIR)/Transaction.Po
 	-rm -f src/$(DEPDIR)/main.Po
@@ -924,6 +933,8 @@ installcheck-am:
 maintainer-clean: maintainer-clean-am
 	-rm -f $(am__CONFIG_DISTCLEAN_FILES)
 	-rm -rf $(top_srcdir)/autom4te.cache
+	-rm -f src/$(DEPDIR)/ArgumentChainElement.Po
+	-rm -f src/$(DEPDIR)/ArgumentChainHelper.Po
 	-rm -f src/$(DEPDIR)/DatabaseHelper.Po
 	-rm -f src/$(DEPDIR)/Transaction.Po
 	-rm -f src/$(DEPDIR)/main.Po

@@ -3789,8 +3789,8 @@ fi
   test -n "$AWK" && break
 done
 
-printf %s "checking processor architecture... "
 native=`LC_ALL=C $CXX -march=native -Q --help=target 2>/dev/null`
+printf %s "checking processor architecture... "
 MARCH=`echo "$native" | $AWK '$1 == "-march=" { print $2; exit }'`
 if test -z "$MARCH"
 then :
@@ -3798,7 +3798,6 @@ then :
 fi
 printf '%s\n' "$MARCH"
 printf %s "checking processor architecture tuning... "
-native=`LC_ALL=C $CXX -march=native -Q --help=target 2>/dev/null`
 MTUNE=`echo "$native" | $AWK '$1 == "-mtune=" { print $2; exit }'`
 if test -z "$MTUNE"
 then :
