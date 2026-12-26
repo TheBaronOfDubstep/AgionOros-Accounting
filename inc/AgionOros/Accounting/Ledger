@@ -15,7 +15,10 @@ namespace AgionOros::Accounting
         public:
             Ledger(long, std::string, std::string);
             long id(void) const;
+            void id(long);
             std::string name(void) const;
+            void name(std::string);
             std::string description(void) const;
+            void description(std::string);
     };
 }

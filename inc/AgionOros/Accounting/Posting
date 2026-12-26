@@ -1,0 +1,29 @@
+#pragma once
+
+#include "__safeguards.hxx"
+#include <string>
+
+namespace AgionOros::Accounting
+{
+    class Posting 
+    {
+        private:
+            long _account_id;
+            long _journal_id;
+            long _ledger_id;
+            int64_t _amount;
+            bool _consolidated;
+        public:
+            Posting(long, long, long, int64_t, bool);
+            long account_id(void) const;
+            void account_id(long);
+            long journal_id(void) const;
+            void journal_id(long);
+            long ledger_id(void) const;
+            void ledger_id(long);
+            int64_t amount(void) const;
+            void amount(int64_t);
+            bool consolidated(void) const;
+            void consolidated(bool);
+    };
+}
