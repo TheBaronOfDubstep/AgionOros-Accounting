@@ -1,22 +1,26 @@
 #pragma once
 
-#include "ArgumentChainElement.hxx"
+#include "Helpers/ArgumentChainElement.hxx"
 
 using namespace AgionOros::Helpers;
 
-namespace AgionOros::Accounting::Workers
+namespace AgionOros::Workers
 {
     class WorkerBase
     {
         public:
+            
             virtual ~WorkerBase();
 
             WorkerBase(const WorkerBase&) = delete;
             WorkerBase& operator=(const WorkerBase&) = delete;
 
-            virtual int Run(ArgumentChainElement* arguments) = 0;
+            virtual int Run() const = 0;
+            ArgumentChainElement* arguments(void) const;
 
         protected:
-            WorkerBase();
+            WorkerBase(ArgumentChainElement*);
+            ArgumentChainElement* _arguments;
+            std::string _type;
     };
 }

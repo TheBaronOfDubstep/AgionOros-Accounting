@@ -1,18 +1,19 @@
 #pragma once
 
 #include <__safeguards.hxx>
-#include "ArgumentChainElement.hxx"
+#include "Helpers/ArgumentChainElement.hxx"
 #include "Workers/WorkerBase.hxx"
 
 using namespace AgionOros::Helpers;
 
-namespace AgionOros::Accounting::Workers 
+namespace AgionOros::Workers 
 {
-    class LedgerWorker : WorkerBase
+    class LedgerWorker : public WorkerBase
     {
-        private:
-
         public:
-            int Run(ArgumentChainElement*) override;
+            LedgerWorker(ArgumentChainElement*);
+            LedgerWorker(const LedgerWorker&) = delete;
+            LedgerWorker& operator=(const LedgerWorker&) = delete;
+            int Run() const override;
     };
 }

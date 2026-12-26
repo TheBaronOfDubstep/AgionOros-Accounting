@@ -1,7 +1,10 @@
 #include "Workers/WorkerBase.hxx"
 
-using namespace AgionOros::Accounting::Workers;
+using namespace AgionOros::Workers;
 
-WorkerBase::WorkerBase() = default;
+WorkerBase::WorkerBase(ArgumentChainElement* arguments)
+    :   _arguments(arguments)
+{
+}
 
 WorkerBase::~WorkerBase() = default;
