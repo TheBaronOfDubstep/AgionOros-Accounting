@@ -13,6 +13,8 @@ namespace AgionOros::Accounting {
 
   public:
     Transaction(long, int64_t, int64_t, std::string);
+    Transaction(const Transaction&) = delete;
+    Transaction& operator=(const Transaction&) = delete;
     std::string description() const;
     void description(std::string);
     long id(void) const;

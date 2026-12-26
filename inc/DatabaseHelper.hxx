@@ -5,6 +5,8 @@
 #include <sqlite3.h>
 #include "__safeguards.hxx"
 
+using Connection = std::unique_ptr<sqlite3, decltype(&sqlite3_close)>;
+
 namespace AgionOros::Helpers
 {
     class DatabaseHelper
@@ -21,7 +23,6 @@ namespace AgionOros::Helpers
             std::string budgetsSqlFile;
             std::string triggersSqlFile;
             std::string seedsSqlFile;
-            using Connection = std::unique_ptr<sqlite3, decltype(&sqlite3_close)>;
 
             explicit DatabaseHelper(Connection db) noexcept;
 

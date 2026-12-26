@@ -2,7 +2,6 @@
 
 #include "__safeguards.hxx"
 #include <string>
-#include <iostream>
 
 namespace AgionOros::Accounting
 {
@@ -14,6 +13,8 @@ namespace AgionOros::Accounting
             std::string _description;
         public:
             Ledger(long, std::string, std::string);
+            Ledger(const Ledger&) = delete;
+            Ledger& operator=(const Ledger&) = delete;
             long id(void) const;
             void id(long);
             std::string name(void) const;

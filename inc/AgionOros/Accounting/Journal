@@ -1,0 +1,35 @@
+#pragma once
+
+#include "__safeguards.hxx"
+#include <cstdint>
+#include <string>
+
+namespace AgionOros::Accounting
+{
+    class Journal
+    {
+        private:
+            long _id;
+            long _ledger_id;
+            int64_t _timestamp;
+            std::string _description;
+            int64_t _amount;
+            bool _consolidated;
+        public:
+            Journal(long, long, int64_t, std::string, int64_t, bool);
+            Journal(const Journal&) = delete;
+            Journal& operator=(const Journal&) = delete;
+            long id(void) const;
+            long ledger_id(void) const;
+            int64_t timestamp(void) const;
+            std::string description(void) const;
+            int64_t amount(void) const;
+            bool consolidated(void) const;
+            void id(long);
+            void ledger_id(long);
+            void timestamp(int64_t);
+            void description(std::string);
+            void amount(int64_t);
+            void consolidated(bool);
+    };
+}
