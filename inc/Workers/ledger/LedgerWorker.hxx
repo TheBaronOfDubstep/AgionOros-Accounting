@@ -14,7 +14,9 @@ namespace AgionOros::Workers
     {
         private:
             void ListLedgers(void) const;
-        public:
+            void AddLedger(void) const;
+            void RemoveLedger(void) const;
+            void SetDefaultLedger(void) const;        public:
             LedgerWorker(ArgumentChainElement*, sqlite3*);
             LedgerWorker(const LedgerWorker&) = delete;
             LedgerWorker& operator=(const LedgerWorker&) = delete;

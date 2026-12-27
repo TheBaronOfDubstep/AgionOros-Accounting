@@ -24,7 +24,6 @@ namespace AgionOros::Helpers
             std::string accountsSqlFile;
             std::string budgetsSqlFile;
             std::string triggersSqlFile;
-            std::string seedsSqlFile;
 
             explicit DatabaseHelper(Connection db) noexcept;
 

@@ -28,7 +28,7 @@ END;
 
 CREATE TRIGGER IF NOT EXISTS posting_locked_delete
 BEFORE DELETE ON postings
-WHEN OLD.consolidated = 1
+WHEN OLD.consolidated = 1 AND EXISTS (SELECT 1 FROM ledger WHERE id = OLD.fk_ledger_id)
 BEGIN
     SELECT RAISE(ABORT, 'Posting is read-only');
 END;
@@ -42,7 +42,7 @@ END;
 
 CREATE TRIGGER IF NOT EXISTS journal_locked_delete
 BEFORE DELETE ON journal
-WHEN OLD.consolidated = 1
+WHEN OLD.consolidated = 1 AND EXISTS (SELECT 1 FROM ledger WHERE id = OLD.fk_ledger_id)
 BEGIN
     SELECT RAISE(ABORT, 'Journal entry is read-only');
 END;

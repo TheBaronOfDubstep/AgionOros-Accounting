@@ -1,5 +1,3 @@
-#pragma once
-
 #include <stdexcept>
 #include <utility>
 #include <fstream>
@@ -19,7 +17,6 @@ DatabaseHelper::DatabaseHelper(Connection db) noexcept
     this->journalSqlFile = ACCOUNTING_SQLDIR "/journal.sql";
     this->ledgersSqlFile = ACCOUNTING_SQLDIR "/ledger.sql";
     this->postingSqlFile = ACCOUNTING_SQLDIR "/posting.sql";
-    this->seedsSqlFile = ACCOUNTING_SQLDIR "/seeds.sql";
     this->triggersSqlFile = ACCOUNTING_SQLDIR "/triggers.sql";
 }
 
@@ -30,10 +27,9 @@ DatabaseHelper* DatabaseHelper::Open(const std::string& username)
     sqlite3* handle = nullptr;
     const int result = sqlite3_open(path.c_str(), &handle);
     Connection db(handle, &sqlite3_close);
-
     if (result != SQLITE_OK)
         throw std::runtime_error("Cannot open " + path + ": " + sqlite3_errmsg(db.get()));
-
+    sqlite3_exec(db.get(), "PRAGMA foreign_keys = ON;", nullptr, nullptr, nullptr);
     return new DatabaseHelper(std::move(db));
 }
 
@@ -45,7 +41,6 @@ int DatabaseHelper::CreateAndPopulateIfEmpty()
     this->RunSqlFile(this->budgetsSqlFile);
     this->RunSqlFile(this->postingSqlFile);
     this->RunSqlFile(this->triggersSqlFile);
-    this->RunSqlFile(this->seedsSqlFile);
     return 0;
 }
 

@@ -2,9 +2,11 @@
 #include <unordered_map>
 #include <string>
 #include "Workers/ledger/LedgerWorker.hxx"
+#include "Helpers/TextHelper.hxx"
 #include "AgionOros/Accounting/Ledger"
 #include <algorithm>
 #include <cctype>
+#include <format>
 #include <iostream>
 #include <memory>
 #include <stdexcept>
@@ -39,6 +41,15 @@ int LedgerWorker::Run() const
         case SubCommand::List:
             ListLedgers();
             break;
+        case SubCommand::Add:
+            AddLedger();
+            break;
+        case SubCommand::Remove:
+            RemoveLedger();
+            break;
+        case SubCommand::Default:
+            SetDefaultLedger();
+            break;
         default:
             break;
     }
@@ -66,12 +77,127 @@ void LedgerWorker::ListLedgers(void) const
     if(result != SQLITE_DONE)
         throw std::runtime_error(sqlite3_errmsg(this->_db));
 
-    cout << "\tID\tNAME\tDescription" << endl;
+    cout << std::format("  {:<8} {:<20} Description", "ID", "NAME") << endl;
     for(const auto& ledger : ledgers)
     {
+        std::string marker = "  ";
         if(ledger->is_default())
-            cout << "*";
-        cout << '\t';
-        cout << ledger->id() << '\t' << ledger->name() << '\t' << ledger->description() << endl;
+            marker = "* ";
+
+        cout << marker << std::format("{:<8} {:<20} {}",
+            ledger->id(),
+            TextHelper::Truncate(ledger->name(), 20),
+            TextHelper::Truncate(ledger->description(), 30)) << endl;
+    }
+}
+
+void LedgerWorker::AddLedger(void) const
+{
+    const auto* name = _arguments->next();
+    if(name == nullptr)
+        throw std::invalid_argument("ledger add needs a name");
+
+    std::string description;
+    if(name->next() != nullptr)
+        description = name->next()->value();
+
+    if(sqlite3_exec(this->_db, "BEGIN;", nullptr, nullptr, nullptr) != SQLITE_OK)
+        throw std::runtime_error(sqlite3_errmsg(this->_db));
+
+    sqlite3_stmt* statement = nullptr;
+    try
+    {
+        if(sqlite3_prepare_v2(this->_db, "INSERT INTO ledger (name, description) VALUES (?1, ?2);", -1, &statement, nullptr) != SQLITE_OK)
+            throw std::runtime_error(sqlite3_errmsg(this->_db));
+        if(sqlite3_bind_text(statement, 1, name->value().c_str(), -1, SQLITE_TRANSIENT) != SQLITE_OK)
+            throw std::runtime_error(sqlite3_errmsg(this->_db));
+        if(sqlite3_bind_text(statement, 2, description.c_str(), -1, SQLITE_TRANSIENT) != SQLITE_OK)
+            throw std::runtime_error(sqlite3_errmsg(this->_db));
+        if(sqlite3_step(statement) != SQLITE_DONE)
+            throw std::runtime_error(sqlite3_errmsg(this->_db));
+
+        sqlite3_finalize(statement);
+        statement = nullptr;
+
+        if(sqlite3_exec(this->_db, "COMMIT;", nullptr, nullptr, nullptr) != SQLITE_OK)
+            throw std::runtime_error(sqlite3_errmsg(this->_db));
+    }
+    catch(...)
+    {
+        sqlite3_finalize(statement);
+        sqlite3_exec(this->_db, "ROLLBACK;", nullptr, nullptr, nullptr);
+        throw;
+    }
+}
+
+void LedgerWorker::RemoveLedger(void) const
+{
+    const auto* id = _arguments->next();
+    if(id == nullptr)
+        throw std::invalid_argument("ledger remove needs an id");
+
+    if(sqlite3_exec(this->_db, "BEGIN;", nullptr, nullptr, nullptr) != SQLITE_OK)
+        throw std::runtime_error(sqlite3_errmsg(this->_db));
+
+    sqlite3_stmt* statement = nullptr;
+    try
+    {
+        if(sqlite3_prepare_v2(this->_db, "DELETE FROM ledger WHERE id = ?1;", -1, &statement, nullptr) != SQLITE_OK)
+            throw std::runtime_error(sqlite3_errmsg(this->_db));
+        if(sqlite3_bind_text(statement, 1, id->value().c_str(), -1, SQLITE_TRANSIENT) != SQLITE_OK)
+            throw std::runtime_error(sqlite3_errmsg(this->_db));
+        if(sqlite3_step(statement) != SQLITE_DONE)
+            throw std::runtime_error(sqlite3_errmsg(this->_db));
+        if(sqlite3_changes(this->_db) == 0)
+            throw std::invalid_argument("No ledger with id: " + id->value());
+
+        sqlite3_finalize(statement);
+        statement = nullptr;
+
+        if(sqlite3_exec(this->_db, "COMMIT;", nullptr, nullptr, nullptr) != SQLITE_OK)
+            throw std::runtime_error(sqlite3_errmsg(this->_db));
+    }
+    catch(...)
+    {
+        sqlite3_finalize(statement);
+        sqlite3_exec(this->_db, "ROLLBACK;", nullptr, nullptr, nullptr);
+        throw;
+    }
+}
+
+void LedgerWorker::SetDefaultLedger(void) const
+{
+    const auto* id = _arguments->next();
+    if(id == nullptr)
+        throw std::invalid_argument("ledger default needs an id");
+
+    if(sqlite3_exec(this->_db, "BEGIN;", nullptr, nullptr, nullptr) != SQLITE_OK)
+        throw std::runtime_error(sqlite3_errmsg(this->_db));
+
+    sqlite3_stmt* statement = nullptr;
+    try
+    {
+        if(sqlite3_exec(this->_db, "UPDATE ledger SET is_default = 0 WHERE is_default = 1;", nullptr, nullptr, nullptr) != SQLITE_OK)
+            throw std::runtime_error(sqlite3_errmsg(this->_db));
+        if(sqlite3_prepare_v2(this->_db, "UPDATE ledger SET is_default = 1 WHERE id = ?1;", -1, &statement, nullptr) != SQLITE_OK)
+            throw std::runtime_error(sqlite3_errmsg(this->_db));
+        if(sqlite3_bind_text(statement, 1, id->value().c_str(), -1, SQLITE_TRANSIENT) != SQLITE_OK)
+            throw std::runtime_error(sqlite3_errmsg(this->_db));
+        if(sqlite3_step(statement) != SQLITE_DONE)
+            throw std::runtime_error(sqlite3_errmsg(this->_db));
+        if(sqlite3_changes(this->_db) == 0)
+            throw std::invalid_argument("No ledger with id: " + id->value());
+
+        sqlite3_finalize(statement);
+        statement = nullptr;
+
+        if(sqlite3_exec(this->_db, "COMMIT;", nullptr, nullptr, nullptr) != SQLITE_OK)
+            throw std::runtime_error(sqlite3_errmsg(this->_db));
+    }
+    catch(...)
+    {
+        sqlite3_finalize(statement);
+        sqlite3_exec(this->_db, "ROLLBACK;", nullptr, nullptr, nullptr);
+        throw;
     }
 }
