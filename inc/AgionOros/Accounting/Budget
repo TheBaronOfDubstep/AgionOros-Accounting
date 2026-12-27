@@ -1,0 +1,25 @@
+#pragma once
+
+#include "__safeguards.hxx"
+#include <cstdint>
+
+namespace AgionOros::Accounting
+{
+    class Budget
+    {
+        private:
+            long _account_id;
+            long _ledger_id;
+            int64_t _amount;
+        public:
+            Budget(long, long, int64_t);
+            Budget(const Budget&) = delete;
+            Budget& operator=(const Budget&) = delete;
+            long account_id(void) const;
+            long ledger_id(void) const;
+            int64_t amount(void) const;
+            void account_id(long);
+            void ledger_id(long);
+            void amount(int64_t);
+    };
+}

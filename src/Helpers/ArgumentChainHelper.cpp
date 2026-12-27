@@ -1,6 +1,6 @@
 #include "__safeguards.hxx"
-#include "ArgumentChainHelper.hxx"
-#include "ArgumentChainElement.hxx"
+#include "Helpers/ArgumentChainHelper.hxx"
+#include "Helpers/ArgumentChainElement.hxx"
 
 using namespace AgionOros::Helpers;
 
