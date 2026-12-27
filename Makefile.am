@@ -46,3 +46,9 @@ uninstall-hook:
 	fi
 
 CLEANFILES = $(objects) $(objects:.o=.d)
+
+.PHONY: reinstall
+reinstall:
+	$(MAKE) $(AM_MAKEFLAGS) all
+	$(MAKE) $(AM_MAKEFLAGS) uninstall
+	$(MAKE) $(AM_MAKEFLAGS) install

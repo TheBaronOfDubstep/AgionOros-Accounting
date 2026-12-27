@@ -965,6 +965,12 @@ uninstall-hook:
 	  rmdir "$(DESTDIR)$(DBDIR)"; \
 	fi
 
+.PHONY: reinstall
+reinstall:
+	$(MAKE) $(AM_MAKEFLAGS) all
+	$(MAKE) $(AM_MAKEFLAGS) uninstall
+	$(MAKE) $(AM_MAKEFLAGS) install
+
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.
 .NOEXPORT:

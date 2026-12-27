@@ -18,24 +18,25 @@ int main(int argc, char* argv[])
     const auto* user = getpwuid(geteuid());
 
     if (!user)
-       return EXIT_FAILURE;
+        return EXIT_FAILURE;
 
     try
     {
         auto helper = DatabaseHelper::Open(user->pw_name);
-        helper.PopulateIfEmpty();
+        helper->CreateAndPopulateIfEmpty();
+
+        ArgumentChainElement* arguments = ArgumentChainHelper::CreateArgumentChain(argc, argv);
+        const auto worker = WorkerFactory::CreateFromArguments(arguments, helper->db());
+        const auto result = worker->Run();
+    
+        delete arguments;
+        delete worker;
+        delete helper;
     }
     catch(const std::exception& e)
     {
-        std::cerr << e.what() << '\n';
+        std::cerr << e.what() << endl;
         return EXIT_FAILURE;
     }
-
-    ArgumentChainElement* arguments = ArgumentChainHelper::CreateArgumentChain(argc, argv);
-    const auto worker = WorkerFactory::CreateFromArguments(arguments);
-    const auto result = worker->Run();
-    
-    delete arguments;
-    delete worker;
     return EXIT_SUCCESS;
 }

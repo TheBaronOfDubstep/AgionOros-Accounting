@@ -11,8 +11,9 @@ namespace AgionOros::Accounting
             long _id;
             std::string _name;
             std::string _description;
+            bool _is_default;
         public:
-            Ledger(long, std::string, std::string);
+            Ledger(long, std::string, std::string, bool);
             Ledger(const Ledger&) = delete;
             Ledger& operator=(const Ledger&) = delete;
             long id(void) const;
@@ -21,5 +22,7 @@ namespace AgionOros::Accounting
             void name(std::string);
             std::string description(void) const;
             void description(std::string);
+            bool is_default() const;
+            void is_default(bool);
     };
 }

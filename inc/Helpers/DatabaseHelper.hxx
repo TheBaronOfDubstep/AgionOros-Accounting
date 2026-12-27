@@ -12,8 +12,10 @@ namespace AgionOros::Helpers
     class DatabaseHelper
     {
         public:
-            static DatabaseHelper Open(const std::string& username);
-            int PopulateIfEmpty();
+            static DatabaseHelper* Open(const std::string& username);
+            int CreateAndPopulateIfEmpty();            
+            void RunSqlFile(const std::string&);
+            sqlite3* db(void);
 
         private:
             std::string ledgersSqlFile;

@@ -2,8 +2,8 @@
 
 using namespace AgionOros::Workers;
 
-WorkerBase::WorkerBase(ArgumentChainElement* arguments)
-    :   _arguments(arguments)
+WorkerBase::WorkerBase(ArgumentChainElement* arguments, sqlite3* db)
+    :   _arguments(arguments), _db(db)
 {
 }
 

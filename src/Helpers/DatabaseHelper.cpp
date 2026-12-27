@@ -1,9 +1,15 @@
+#pragma once
+
 #include <stdexcept>
 #include <utility>
+#include <fstream>
+#include <sstream>
 #include "Helpers/DatabaseHelper.hxx"
 #include "__safeguards.hxx"
 
 using namespace AgionOros::Helpers;
+
+using Connection = std::unique_ptr<sqlite3, decltype(&sqlite3_close)>;
 
 DatabaseHelper::DatabaseHelper(Connection db) noexcept
     : _db(std::move(db))
@@ -17,7 +23,7 @@ DatabaseHelper::DatabaseHelper(Connection db) noexcept
     this->triggersSqlFile = ACCOUNTING_SQLDIR "/triggers.sql";
 }
 
-DatabaseHelper DatabaseHelper::Open(const std::string& username)
+DatabaseHelper* DatabaseHelper::Open(const std::string& username)
 {
     const std::string path = ACCOUNTING_DBDIR "/" + username + ".db";
 
@@ -28,20 +34,40 @@ DatabaseHelper DatabaseHelper::Open(const std::string& username)
     if (result != SQLITE_OK)
         throw std::runtime_error("Cannot open " + path + ": " + sqlite3_errmsg(db.get()));
 
-    return DatabaseHelper(std::move(db));
+    return new DatabaseHelper(std::move(db));
 }
 
-int DatabaseHelper::PopulateIfEmpty()
-{
-    /* 
-    create tables in order:
-       - ledger
-       - account
-       - budget
-       - ledger
-       - posting
-    */
-
-    // create triggers
+int DatabaseHelper::CreateAndPopulateIfEmpty()
+{    
+    this->RunSqlFile(this->ledgersSqlFile);
+    this->RunSqlFile(this->accountsSqlFile);
+    this->RunSqlFile(this->journalSqlFile);
+    this->RunSqlFile(this->budgetsSqlFile);
+    this->RunSqlFile(this->postingSqlFile);
+    this->RunSqlFile(this->triggersSqlFile);
+    this->RunSqlFile(this->seedsSqlFile);
     return 0;
+}
+
+void DatabaseHelper::RunSqlFile(const std::string& path)
+{
+    std::ifstream file(path);
+    if(!file)
+        throw std::runtime_error("Cannot read " + path);
+
+    std::stringstream sql;
+    sql << file.rdbuf();
+
+    char* error = nullptr;
+    if(sqlite3_exec(this->_db.get(), sql.str().c_str(), nullptr, nullptr, &error) != SQLITE_OK)
+    {
+        const std::string message = path + ": " + (error != nullptr ? error : "unknown error");
+        sqlite3_free(error);
+        throw std::runtime_error(message);
+    }
+}
+
+sqlite3* DatabaseHelper::db(void)
+{
+    return this->_db.get();
 }

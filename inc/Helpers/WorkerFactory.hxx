@@ -15,10 +15,10 @@ namespace AgionOros::Helpers
     class WorkerFactory
     {
         public:
-            static WorkerBase* CreateFromArguments(const ArgumentChainElement*);
+            static WorkerBase* CreateFromArguments(const ArgumentChainElement*, sqlite3*);
 
         private:
             static std::unordered_map<std::string, Command> commands;
-            
+
     };
 }
